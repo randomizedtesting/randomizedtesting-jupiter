@@ -15,16 +15,15 @@ public record SeedChain(List<Seed> seeds) {
     return new SeedChain(
         Stream.of(chain.replaceAll("[\\[\\]]", "").split("[:]"))
             .map(v -> v.trim().toLowerCase(Locale.ROOT))
-            .map(
-                v -> {
-                  if (v.isEmpty() || v.equals("*")) {
-                    return Seed.UNSPECIFIED;
-                  } else if (!v.matches("[0-9A-Fa-f]+")) {
-                    throw new IllegalArgumentException(
-                        "Invalid component \"" + v + "\" in seed chain: " + chain);
-                  }
-                  return new Seed(Long.parseUnsignedLong(v, 16));
-                })
+            .map(v -> {
+              if (v.isEmpty() || v.equals("*")) {
+                return Seed.UNSPECIFIED;
+              } else if (!v.matches("[0-9A-Fa-f]+")) {
+                throw new IllegalArgumentException(
+                    "Invalid component \"" + v + "\" in seed chain: " + chain);
+              }
+              return new Seed(Long.parseUnsignedLong(v, 16));
+            })
             .toList());
   }
 

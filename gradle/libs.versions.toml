@@ -1,6 +1,6 @@
 [versions]
 assertj = "3.27.7"
-googleJavaFormat = "1.34.1"
+googleJavaFormat = "2.0.0"
 junit = "6.1.3"
 
 [libraries]

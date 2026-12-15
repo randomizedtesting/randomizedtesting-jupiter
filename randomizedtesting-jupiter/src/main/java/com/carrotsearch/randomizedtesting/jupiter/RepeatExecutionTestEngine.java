@@ -109,9 +109,8 @@ public final class RepeatExecutionTestEngine implements TestEngine {
         .filter(p -> p.type().getName().equals("org.junit.jupiter.engine.JupiterTestEngine"))
         .map(ServiceLoader.Provider::get)
         .findFirst()
-        .orElseThrow(
-            () ->
-                new IllegalStateException(
-                    "JUnit Jupiter engine not found; add junit-jupiter-engine to the classpath"));
+        .orElseThrow(() ->
+            new IllegalStateException(
+                "JUnit Jupiter engine not found; add junit-jupiter-engine to the classpath"));
   }
 }

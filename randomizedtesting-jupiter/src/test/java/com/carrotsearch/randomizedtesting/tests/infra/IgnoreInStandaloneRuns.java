@@ -44,10 +44,9 @@ public abstract class IgnoreInStandaloneRuns {
 
       return context
           .getConfigurationParameter(paramName)
-          .map(
-              value ->
-                  ConditionEvaluationResult.enabled(
-                      "Config param '%s' is present.".formatted(paramName)))
+          .map(value ->
+              ConditionEvaluationResult.enabled(
+                  "Config param '%s' is present.".formatted(paramName)))
           .orElse(ConditionEvaluationResult.disabled("Config param '%s' not present.", paramName));
     }
   }

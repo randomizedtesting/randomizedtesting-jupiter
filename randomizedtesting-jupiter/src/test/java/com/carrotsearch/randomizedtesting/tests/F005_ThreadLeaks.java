@@ -50,19 +50,18 @@ public class F005_ThreadLeaks {
               LeakInTestMethod.class,
               LeakInAfterEach.class,
               LeakInAfterAll.class)
-          .map(
-              clazz ->
-                  DynamicTest.dynamicTest(
-                      clazz.getSimpleName(),
-                      () -> {
-                        collectExecutionResults(testKitBuilder(clazz))
-                            .results()
-                            .allEvents()
-                            .finished()
-                            .failed()
-                            .assertEventsMatchExactly(
-                                event(finishedWithFailure(instanceOf(AssertionError.class))));
-                      }));
+          .map(clazz ->
+              DynamicTest.dynamicTest(
+                  clazz.getSimpleName(),
+                  () -> {
+                    collectExecutionResults(testKitBuilder(clazz))
+                        .results()
+                        .allEvents()
+                        .finished()
+                        .failed()
+                        .assertEventsMatchExactly(
+                            event(finishedWithFailure(instanceOf(AssertionError.class))));
+                  }));
     }
 
     @DetectThreadLeaks(scope = DetectThreadLeaks.Scope.SUITE)
@@ -139,19 +138,18 @@ public class F005_ThreadLeaks {
               LeakInTestMethod.class,
               LeakInAfterEach.class,
               LeakInAfterAll.class)
-          .map(
-              clazz ->
-                  DynamicTest.dynamicTest(
-                      clazz.getSimpleName(),
-                      () -> {
-                        collectExecutionResults(testKitBuilder(clazz))
-                            .results()
-                            .allEvents()
-                            .finished()
-                            .failed()
-                            .assertEventsMatchExactly(
-                                event(finishedWithFailure(instanceOf(AssertionError.class))));
-                      }));
+          .map(clazz ->
+              DynamicTest.dynamicTest(
+                  clazz.getSimpleName(),
+                  () -> {
+                    collectExecutionResults(testKitBuilder(clazz))
+                        .results()
+                        .allEvents()
+                        .finished()
+                        .failed()
+                        .assertEventsMatchExactly(
+                            event(finishedWithFailure(instanceOf(AssertionError.class))));
+                  }));
     }
 
     @DetectThreadLeaks(scope = DetectThreadLeaks.Scope.TEST)
