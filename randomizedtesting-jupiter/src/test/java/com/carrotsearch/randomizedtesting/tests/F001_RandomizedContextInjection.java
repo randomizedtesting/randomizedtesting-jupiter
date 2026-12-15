@@ -91,13 +91,12 @@ public class F001_RandomizedContextInjection {
       // each test should have a unique last seed.
       Assertions.assertThat(
               executionResult.capturedOutput().values().stream()
-                  .map(
-                      s -> {
-                        var seeds = SeedChain.parse(s).seeds();
-                        // seed chain: [engine:class:test-template:method-invocation]
-                        Assertions.assertThat(seeds).hasSize(4);
-                        return seeds.getLast();
-                      })
+                  .map(s -> {
+                    var seeds = SeedChain.parse(s).seeds();
+                    // seed chain: [engine:class:test-template:method-invocation]
+                    Assertions.assertThat(seeds).hasSize(4);
+                    return seeds.getLast();
+                  })
                   .collect(Collectors.toSet()))
           .hasSizeBetween(8, 10); // allow some collisions. Not likely, but...
     }
@@ -109,11 +108,10 @@ public class F001_RandomizedContextInjection {
 
       Assertions.assertThat(
               Stream.of(executionResult1, executionResult2)
-                  .map(
-                      r ->
-                          r.capturedOutput().values().stream()
-                              .map(s -> SeedChain.parse(s).seeds().subList(0, 2))
-                              .collect(Collectors.toSet())))
+                  .map(r ->
+                      r.capturedOutput().values().stream()
+                          .map(s -> SeedChain.parse(s).seeds().subList(0, 2))
+                          .collect(Collectors.toSet())))
           .hasSize(2);
     }
 
@@ -133,12 +131,11 @@ public class F001_RandomizedContextInjection {
       // ensure different seeds for each test invocation.
       Assertions.assertThat(
               executionResult.capturedOutput().values().stream()
-                  .map(
-                      s -> {
-                        var seeds = SeedChain.parse(s).seeds();
-                        Assertions.assertThat(seeds).hasSize(4);
-                        return SeedChain.parse(s).seeds().subList(0, 3);
-                      })
+                  .map(s -> {
+                    var seeds = SeedChain.parse(s).seeds();
+                    Assertions.assertThat(seeds).hasSize(4);
+                    return SeedChain.parse(s).seeds().subList(0, 3);
+                  })
                   .collect(Collectors.toSet()))
           .hasSizeBetween(8, 10); // allow for collisions. Not likely, but...
     }

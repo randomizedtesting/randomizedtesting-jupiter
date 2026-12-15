@@ -125,22 +125,20 @@ public class F003_RandomInjection {
         // the same initial seed.
         var firstLongs =
             IntStream.range(0, 5)
-                .mapToObj(
-                    i -> {
-                      try {
-                        AtomicReference<Object> rnd = new AtomicReference<>();
-                        var t =
-                            new Thread(
-                                () -> {
-                                  rnd.set(supplier.get().nextLong());
-                                });
-                        t.start();
-                        t.join();
-                        return rnd.get();
-                      } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
-                      }
-                    })
+                .mapToObj(i -> {
+                  try {
+                    AtomicReference<Object> rnd = new AtomicReference<>();
+                    var t =
+                        new Thread(() -> {
+                          rnd.set(supplier.get().nextLong());
+                        });
+                    t.start();
+                    t.join();
+                    return rnd.get();
+                  } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                  }
+                })
                 .toList();
         Assertions.assertThat(new HashSet<>(firstLongs)).hasSize(1);
       }
@@ -153,11 +151,10 @@ public class F003_RandomInjection {
     public void randomInitializedWithContextSeed() {
       var executionResults =
           IntStream.range(0, 5)
-              .mapToObj(
-                  unused ->
-                      collectExecutionResults(
-                          testKitBuilder(T1.class)
-                              .configurationParameter(SysProps.TESTS_SEED.propertyKey, "deadbeef")))
+              .mapToObj(unused ->
+                  collectExecutionResults(
+                      testKitBuilder(T1.class)
+                          .configurationParameter(SysProps.TESTS_SEED.propertyKey, "deadbeef")))
               .toList();
 
       Assertions.assertThat(
@@ -170,31 +167,30 @@ public class F003_RandomInjection {
     @TestFactory
     public Stream<DynamicTest> checkAllRandomFactories() {
       return Stream.of(RandomInstanceFactory.values())
-          .map(
-              t -> {
-                return DynamicTest.dynamicTest(
-                    t.name(),
-                    () -> {
-                      var expectedClass = t.get().apply(0).getClass().getName();
+          .map(t -> {
+            return DynamicTest.dynamicTest(
+                t.name(),
+                () -> {
+                  var expectedClass = t.get().apply(0).getClass().getName();
 
-                      var executionResult =
-                          collectExecutionResults(
-                              testKitBuilder(T1.class)
-                                  .configurationParameter(
-                                      SysProps.TESTS_RANDOM_FACTORY.propertyKey,
-                                      t.name().toLowerCase(Locale.ROOT))
-                                  .configurationParameter(
-                                      SysProps.TESTS_RANDOM_ASSERTING.propertyKey, "false"));
-                      executionResult
-                          .results()
-                          .allEvents()
-                          .assertThatEvents()
-                          .doNotHave(event(finishedWithFailure()));
+                  var executionResult =
+                      collectExecutionResults(
+                          testKitBuilder(T1.class)
+                              .configurationParameter(
+                                  SysProps.TESTS_RANDOM_FACTORY.propertyKey,
+                                  t.name().toLowerCase(Locale.ROOT))
+                              .configurationParameter(
+                                  SysProps.TESTS_RANDOM_ASSERTING.propertyKey, "false"));
+                  executionResult
+                      .results()
+                      .allEvents()
+                      .assertThatEvents()
+                      .doNotHave(event(finishedWithFailure()));
 
-                      Assertions.assertThat(executionResult.capturedOutput().values())
-                          .containsOnly(expectedClass);
-                    });
-              });
+                  Assertions.assertThat(executionResult.capturedOutput().values())
+                      .containsOnly(expectedClass);
+                });
+          });
     }
 
     @Randomized
@@ -225,14 +221,13 @@ public class F003_RandomInjection {
       void testRandomCannotBeShared(Random random) throws Exception {
         var ex = new AtomicReference<Exception>();
         var thread =
-            new Thread(
-                () -> {
-                  try {
-                    random.nextLong();
-                  } catch (Exception e) {
-                    ex.set(e);
-                  }
-                });
+            new Thread(() -> {
+              try {
+                random.nextLong();
+              } catch (Exception e) {
+                ex.set(e);
+              }
+            });
         thread.start();
         thread.join();
 
@@ -246,22 +241,21 @@ public class F003_RandomInjection {
       void testSplitRandomWorks(RandomizedContext ctx) throws Exception {
         var ex = new AtomicReference<Exception>();
         var thread =
-            new Thread(
-                () -> {
-                  try {
-                    var r1 = ctx.splitRandom();
-                    // verify we can call it.
-                    r1.nextLong();
+            new Thread(() -> {
+              try {
+                var r1 = ctx.splitRandom();
+                // verify we can call it.
+                r1.nextLong();
 
-                    var r2 = ctx.splitRandom(new Seed(0xdeadbeefL));
-                    var r3 = ctx.splitRandom(new Seed(0xdeadbeefL));
+                var r2 = ctx.splitRandom(new Seed(0xdeadbeefL));
+                var r3 = ctx.splitRandom(new Seed(0xdeadbeefL));
 
-                    // verify identical initial seed.
-                    Assertions.assertThat(r2.nextLong()).isEqualTo(r3.nextLong());
-                  } catch (Exception e) {
-                    ex.set(e);
-                  }
-                });
+                // verify identical initial seed.
+                Assertions.assertThat(r2.nextLong()).isEqualTo(r3.nextLong());
+              } catch (Exception e) {
+                ex.set(e);
+              }
+            });
         thread.start();
         thread.join();
 

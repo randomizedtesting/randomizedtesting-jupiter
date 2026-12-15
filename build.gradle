@@ -1,5 +1,4 @@
 plugins {
-  alias(libs.plugins.spotless) apply false
   alias(libs.plugins.opts)
   alias(libs.plugins.buildinfra) apply false
   alias(libs.plugins.benmanes.versions)
@@ -35,7 +34,7 @@ tasks.named("dependencyUpdates").configure {
 
 subprojects {
   apply plugin: 'java-library'
-  apply plugin: 'com.diffplug.spotless'
+  apply plugin: com.carrotsearch.gradle.buildinfra.googlejavaformat.ApplyGoogleJavaFormatPlugin
   apply plugin: versionCatalog.plugins.opts.get().getPluginId()
   apply plugin: com.carrotsearch.gradle.buildinfra.testing.TestingEnvPlugin
 
@@ -54,14 +53,8 @@ subprojects {
     options.compilerArgs << '-Werror'
   }
 
-  spotless {
-    java {
-      googleJavaFormat(versionCatalog.versions.googleJavaFormat.get())
-    }
-  }
-
-  tasks.register('tidy') {
-    dependsOn tasks.named('spotlessApply')
+  googleJavaFormat {
+    allowWildcardImports = true
   }
 
   testing {

@@ -45,7 +45,7 @@ public class DetectThreadLeaksExtension
             .getStore(EXTENSION_NAMESPACE)
             .computeIfAbsent(
                 CONCURRENT_MODE_ON,
-                (k) -> {
+                k -> {
                   var parallelEnabled =
                       rootContext
                           .getConfigurationParameter("junit.jupiter.execution.parallel.enabled")
@@ -160,7 +160,7 @@ public class DetectThreadLeaksExtension
     return classAnn == null ? 0 : classAnn.millis();
   }
 
-  @DetectThreadLeaks.ExcludeThreads()
+  @DetectThreadLeaks.ExcludeThreads
   private static class AnnotationDefaultsSource {}
 
   /**
@@ -204,10 +204,9 @@ public class DetectThreadLeaksExtension
   private static boolean isConcurrentMode(ExtensionContext context) {
     return context
         .getParent()
-        .map(
-            p ->
-                Boolean.TRUE.equals(
-                    p.getStore(EXTENSION_NAMESPACE).get(CONCURRENT_MODE_ON, Boolean.class)))
+        .map(p ->
+            Boolean.TRUE.equals(
+                p.getStore(EXTENSION_NAMESPACE).get(CONCURRENT_MODE_ON, Boolean.class)))
         .orElse(false);
   }
 
